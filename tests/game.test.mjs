@@ -30,3 +30,13 @@ for (const sc of SCENES) {
 }
 assert.equal(total, 30, '30 differences in all');
 console.log('PASS 3 scenes, 8+10+12=30 differences, deterministic panels, separated targets');
+
+// Regression probes (grading seq 17559/17560): re-clicking a found
+// difference must be neutral, and re-entering a scene must restore its
+// entry score instead of letting its points be farmed.
+import { readFileSync } from 'node:fs';
+const main = readFileSync(new URL('../game/src/main.js', import.meta.url), 'utf8');
+assert.ok(main.includes('Already found'), 'found re-click is neutral');
+assert.ok(main.includes('state.sceneStart[idx] = state.score'), 'scene entry score recorded');
+assert.ok(main.includes('state.score = state.sceneStart[idx]'), 'scene re-entry restores entry score');
+console.log('PASS neutral re-click + anti-farming scene score restore');

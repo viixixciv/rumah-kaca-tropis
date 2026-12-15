@@ -11,7 +11,7 @@
     scene: 0, found: {}, score: 0, combo: 0, misses: 0, hintsUsed: 0,
     hints: 3, timeLeft: 0, playing: false, over: false,
     panel: 'R', cross: { x: 428, y: 205 }, lens: false, sound: true,
-    hintId: null, unlocked: 1, totalScore: 0,
+    hintId: null, unlocked: 1, totalScore: 0, sceneStart: {},
   };
   var timer = null, audio = null;
 
@@ -113,7 +113,12 @@
     state.scene = idx; state.found = {}; state.combo = 0; state.misses = 0;
     state.hintsUsed = 0; state.hints = scene().hints; state.timeLeft = scene().time;
     state.playing = true; state.over = false; state.hintId = null;
-    if (!keepScore) { state.score = 0; state.totalScore = 0; }
+    if (!keepScore) { state.score = 0; state.totalScore = 0; state.sceneStart = {}; }
+    // Anti-farming: re-entering a scene (restart R or tab) restores the
+    // score held when that scene was first entered, so its points cannot
+    // be harvested twice.
+    if (state.sceneStart[idx] != null) state.score = state.sceneStart[idx];
+    else state.sceneStart[idx] = state.score;
     $('banner').style.display = 'none';
     clearInterval(timer);
     if (!shot) timer = setInterval(tick, 1000);
@@ -129,6 +134,12 @@
   function guess(x, y, side) {
     if (!state.playing || state.over) return;
     state.panel = side; state.cross = { x: x, y: y };
+    // Clicking a difference already found is neutral: no miss penalty,
+    // no combo reset, no score/time change.
+    var already = scene().diffs.some(function (d) {
+      return state.found[d.id] && Math.hypot(d.x - x, d.y - y) <= d.r;
+    });
+    if (already) { renderPanels(); renderHUD('Already found — keep looking!'); return; }
     var hit = null, best = 1e9;
     scene().diffs.forEach(function (d) {
       if (state.found[d.id]) return;
