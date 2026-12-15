@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌿</text></svg>">
+<title>Rumah Kaca Tropis — Spot the Difference</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b2e1f; overflow: hidden;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+  #fit { position: absolute; left: 50%; top: 50%; width: 1280px; height: 800px;
+    transform-origin: center; }
+  #stage { width: 1280px; height: 800px; display: flex; flex-direction: column;
+    background: linear-gradient(160deg, #0e3d27, #14532d 55%, #0b2e1f);
+    color: #f4ffe9; padding: 10px 14px 8px; }
+  header { height: 72px; display: flex; align-items: center; gap: 18px; }
+  .brand { width: 380px; }
+  .brand h1 { font-family: Georgia, serif; font-size: 31px; letter-spacing: .5px;
+    color: #ffe9a3; line-height: 1; text-shadow: 0 2px 0 #0006; }
+  .brand p { font-size: 15px; white-space: nowrap; color: #bfe8c8; margin-top: 4px; }
+  .brand p b { color: #fff; }
+  #counter { flex: 1; text-align: center; }
+  #counter .big { display: inline-block; background: #fff8e7; color: #14532d;
+    border: 4px solid #ffb703; border-radius: 999px; padding: 2px 30px 5px;
+    font-size: 40px; font-weight: 900; letter-spacing: 1px; line-height: 1.05;
+    box-shadow: 0 4px 0 #0007; }
+  #counter .big span { color: #e63946; }
+  #dots { margin-top: 5px; font-size: 15px; letter-spacing: 4px; color: #ffd166; }
+  .hud { width: 380px; display: flex; justify-content: flex-end; gap: 10px; }
+  .stat { background: #ffffff1c; border: 2px solid #ffffff38; border-radius: 14px;
+    padding: 5px 14px; text-align: center; min-width: 96px; }
+  .stat small { display: block; font-size: 11px; letter-spacing: 2px; color: #bfe8c8; }
+  .stat b { font-size: 26px; line-height: 1.05; }
+  .stat.warn b { color: #ff8fab; }
+  main { flex: 1; display: flex; gap: 14px; padding-top: 6px; }
+  .panelWrap { position: relative; flex: 1; border-radius: 18px; overflow: hidden;
+    border: 4px solid #ffe9a3; box-shadow: 0 8px 24px #0009; cursor: crosshair;
+    background: #dff3d8; }
+  .panelWrap.active { border-color: #ffb703; }
+  .panelWrap svg.scene, .panelWrap svg.overlay { position: absolute; inset: 0;
+    width: 100%; height: 100%; display: block; }
+  .tag { position: absolute; left: 12px; top: 10px; z-index: 5; background: #14532dd9;
+    color: #ffe9a3; font-weight: 800; letter-spacing: 2px; font-size: 14px;
+    padding: 4px 14px; border-radius: 999px; border: 2px solid #ffe9a3; }
+  .cross { position: absolute; z-index: 6; width: 46px; height: 46px; margin: -23px;
+    pointer-events: none; display: none; }
+  .cross::before, .cross::after { content: ""; position: absolute; background: #e63946;
+    box-shadow: 0 0 0 2px #fff; }
+  .cross::before { left: 21px; top: 0; width: 4px; height: 46px; }
+  .cross::after { top: 21px; left: 0; height: 4px; width: 46px; }
+  .cross i { position: absolute; inset: 9px; border: 3px solid #e63946; border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff, inset 0 0 0 2px #fff; }
+  .missX { position: absolute; z-index: 7; font-size: 44px; font-weight: 900; color: #e63946;
+    text-shadow: 0 0 6px #fff, 0 0 3px #fff; transform: translate(-50%,-55%);
+    pointer-events: none; animation: pop .7s ease-out forwards; }
+  @keyframes pop { 0% { scale: .4; opacity: 0; } 30% { scale: 1.25; opacity: 1; }
+    100% { scale: 1; opacity: 0; } }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 25% { translate: -6px 0; } 55% { translate: 6px 0; } 80% { translate: -3px 0; } }
+  .hintRing { fill: none; stroke: #ffb703; stroke-width: 7; stroke-dasharray: 16 12;
+    animation: pulse 1s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity: .45; } to { opacity: 1; } }
+  .foundRing { fill: rgba(255,183,3,.14); stroke: #ffb703; stroke-width: 7; }
+  .foundRing + text { font: 900 30px "Trebuchet MS", sans-serif; fill: #fff;
+    paint-order: stroke; stroke: #14532d; stroke-width: 6; }
+  #lens { position: absolute; z-index: 8; width: 196px; height: 196px; border-radius: 50%;
+    border: 6px solid #b08968; box-shadow: 0 10px 30px #000a, inset 0 0 0 3px #ffe9a3;
+    overflow: hidden; pointer-events: none; display: none; background: #dff3d8; }
+  #lens svg { position: absolute; }
+  footer { height: 62px; display: flex; align-items: center; gap: 12px; padding-top: 8px; }
+  .tabs { display: flex; gap: 8px; }
+  button { white-space: nowrap; font: inherit; font-weight: 800; cursor: pointer; border-radius: 12px;
+    border: 2px solid #ffffff55; background: #ffffff1c; color: #f4ffe9;
+    padding: 8px 13px; font-size: 15px; }
+  button:hover { background: #ffffff33; }
+  button.on { background: #ffb703; color: #14532d; border-color: #ffe9a3; }
+  button:disabled { opacity: .45; cursor: default; }
+  #msg { flex: 1; text-align: center; font-size: 16px; white-space: nowrap; font-weight: 700; color: #ffe9a3;
+    min-height: 24px; }
+  .keys { font-size: 12px; white-space: nowrap; color: #bfe8c8; text-align: right; line-height: 1.35; }
+  .keys b { color: #fff; background: #ffffff26; border-radius: 5px; padding: 0 6px; }
+  #banner { position: absolute; z-index: 20; left: 50%; top: 50%; translate: -50% -50%;
+    width: 620px; text-align: center; background: #0e3d27f2; border: 4px solid #ffb703;
+    border-radius: 26px; padding: 30px 40px 26px; box-shadow: 0 24px 60px #000c;
+    display: none; }
+  #banner h2 { font-family: Georgia, serif; font-size: 42px; color: #ffe9a3; }
+  #banner p { font-size: 19px; margin: 10px 0 4px; color: #eaffea; line-height: 1.45; }
+  #banner .stars { font-size: 46px; color: #ffb703; letter-spacing: 8px; }
+  #banner button { margin-top: 16px; font-size: 20px; padding: 12px 30px;
+    background: #ffb703; color: #14532d; border-color: #ffe9a3; }
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+  <header>
+    <div class="brand">
+      <h1>🌿 Rumah Kaca Tropis</h1>
+      <p id="sceneName"></p>
+    </div>
+    <div id="counter">
+      <div class="big"><span id="leftNum">8</span> LEFT TO FIND</div>
+      <div id="dots"></div>
+    </div>
+    <div class="hud">
+      <div class="stat"><small>SCORE</small><b id="score">0</b></div>
+      <div class="stat" id="timeStat"><small>TIME</small><b id="time">3:00</b></div>
+      <div class="stat"><small>COMBO</small><b id="combo">×1</b></div>
+    </div>
+  </header>
+  <main>
+    <div class="panelWrap" id="wrapL"><div class="tag">A · ORIGINAL</div>
+      <div class="cross" id="crossL"><i></i></div></div>
+    <div class="panelWrap" id="wrapR"><div class="tag">B · CHANGED</div>
+      <div class="cross" id="crossR"><i></i></div></div>
+  </main>
+  <footer>
+    <div class="tabs" id="tabs"></div>
+    <button id="hintBtn">💡 Hint (<span id="hintsLeft">3</span>)</button>
+    <button id="lensBtn">🔍 Dew lens</button>
+    <button id="soundBtn">🔊</button>
+    <div id="msg">Click a difference in either picture!</div>
+    <div class="keys"><b>←↑↓→</b> aim · <b>Enter</b> guess · <b>Tab</b> panel<br>
+      <b>H</b> hint · <b>L</b> lens · <b>R</b> restart</div>
+  </footer>
+  <div id="lens"></div>
+  <div id="banner"></div>
+</div></div>
+<script src="src/scene.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
